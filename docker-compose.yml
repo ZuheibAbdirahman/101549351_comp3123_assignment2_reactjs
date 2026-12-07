@@ -1,0 +1,73 @@
+# Start everything with:  docker compose up --build
+# Requires a .env file next to this file (copy .env.example to .env).
+services:
+  mongo:
+    image: mongo:7
+    container_name: comp3123_mongo
+    restart: unless-stopped
+    # Not published to the host on purpose: only the backend and mongo-express
+    # reach MongoDB, over the internal Docker network.
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: comp3123_mongo_express
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017/
+      ME_CONFIG_BASICAUTH_USERNAME: ${ME_USERNAME}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${ME_PASSWORD}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    container_name: comp3123_backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: 5000
+      # Connect by Compose service name, not localhost
+      MONGODB_URI: mongodb://mongo:27017/comp3123_assignment2
+    ports:
+      - "5000:5000"
+    volumes:
+      - uploads_data:/app/uploads
+      - ./backend/logs:/app/logs
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # The browser calls the backend through the published host port
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:5000}
+    container_name: comp3123_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+  uploads_data:
