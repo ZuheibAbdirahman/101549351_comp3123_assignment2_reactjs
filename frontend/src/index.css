@@ -1,0 +1,48 @@
+body {
+  background-color: #f4f6f9;
+  min-height: 100vh;
+}
+
+.app-main {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+}
+
+.auth-card {
+  max-width: 440px;
+  margin: 2rem auto;
+}
+
+.avatar {
+  object-fit: cover;
+  border-radius: 50%;
+  background: #dee2e6;
+}
+
+.avatar-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #6c757d;
+  color: #fff;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.employee-table td,
+.employee-table th {
+  vertical-align: middle;
+}
+
+.preview-img {
+  width: 120px;
+  height: 120px;
+}
+
+.detail-label {
+  color: #6c757d;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
